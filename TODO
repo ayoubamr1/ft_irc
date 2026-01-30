@@ -1,0 +1,15 @@
+-socket(): This function creates an endpoint for communication (a socket) and returns a file descriptor that refers to it. 
+It specifies the communication domain (e.g., AF_INET for IPv4), socket type (e.g., SOCK_STREAM for TCP), and protocol.
+
+-bind(): This function assigns a local address (IP address and port number) to the socket created by socket(). Sockets are initially unnamed, so bind() connects the socket to a specific network interface and port, allowing it to receive data addressed to that location.
+
+-listen(): This function indicates a readiness to accept incoming client connections on the bound socket. It also creates a queue for pending connection requests. Once listen() is called, the socket is a "listening socket" and cannot be used to initiate connections itself.
+
+-accept(): This function is used by the server to accept a client connection request from the queue of pending connections. It blocks the caller until a connection is present (unless the socket is set to non-blocking mode). When a connection is accepted, accept() creates a new socket for the actual data exchange with the client and returns its file descriptor, while the original listening socket remains open to accept more connections.
+
+-recv(): This function is used to receive incoming data on a connected socket. It reads data from the socket into a specified buffer. The corresponding function for sending data is send(). 
+
+These functions are used to monitor multiple file descriptors (sockets) to see if I/O operations (like reading or writing data) are possible on any of them without blocking the entire program. 
+-poll(): This function checks a set of file descriptors for activity (e.g., if data is available to read). It allows a program to monitor many sockets efficiently and returns when one or more events occur or a timeout is reached. It uses fewer system calls than some older methods but transfers more data per call.
+
+-epoll(): This is a Linux-specific API that performs a similar task to poll() but is more efficient, especially for a large number of connections. The key difference is that epoll creates a data structure within the kernel itself. The user-space program then interacts with this in-kernel structure to add/remove file descriptors (epoll_ctl) and wait for events (epoll_wait). Only sockets that are "ready" for I/O are returned at each invocation, making it highly performant for high-scale servers. 
