@@ -5,7 +5,7 @@
 #include <unistd.h>
 #include <cstdlib>
 
-#define MY_SOCK_PATH "/home/ayameur/mysocket"
+#define MY_SOCK_PATH "/home/sigfault0x00/mysocket"
 #define LISTEN_BACKLOG 50
 
 int main() {

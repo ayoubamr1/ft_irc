@@ -10,6 +10,34 @@ It specifies the communication domain (e.g., AF_INET for IPv4), socket type (e.g
 -recv(): This function is used to receive incoming data on a connected socket. It reads data from the socket into a specified buffer. The corresponding function for sending data is send(). 
 
 These functions are used to monitor multiple file descriptors (sockets) to see if I/O operations (like reading or writing data) are possible on any of them without blocking the entire program. 
+
 -poll(): This function checks a set of file descriptors for activity (e.g., if data is available to read). It allows a program to monitor many sockets efficiently and returns when one or more events occur or a timeout is reached. It uses fewer system calls than some older methods but transfers more data per call.
 
+
+Poll (poll()) :
+
+    -Monitors multiple file descriptors (fds) to see if they are ready for I/O.
+    -Used for non-blocking I/O multiplexing.
+    -Returns events like POLLIN (data available), POLLOUT (writable), or POLLHUP (hangup).
+    -Does not have a file descriptor limit (unlike select). 
+
+Open (open()) :
+
+    -Opens a file, device, or pipe.
+    -Returns a file descriptor (fd) used in subsequent system calls.
+    -Requires flags like O_RDONLY, O_WRONLY, O_RDWR, and often O_NONBLOCK. 
+
+Usage Scenario : 
+A program would first call open() to get a file descriptor, then pass that descriptor to poll() to wait for data to arrive, and finally call read() once poll() indicates the file is ready. 
+
+
+<==> Workflow: open() creates the file descriptor, and poll() is subsequently called on that   descriptor to determine if read() or write() will succeed immediately
+
+
+
+
 -epoll(): This is a Linux-specific API that performs a similar task to poll() but is more efficient, especially for a large number of connections. The key difference is that epoll creates a data structure within the kernel itself. The user-space program then interacts with this in-kernel structure to add/remove file descriptors (epoll_ctl) and wait for events (epoll_wait). Only sockets that are "ready" for I/O are returned at each invocation, making it highly performant for high-scale servers. 
+
+
+you are writing an event loop server.
+You NEED buffers because sockets are non-blocking !!!
