@@ -1,6 +1,10 @@
 #ifndef SERVER_HPP
 #define SERVER_HPP
 
+#include "iostream"
+#include "map"
+#include "client.hpp"
+#include "vector"
 
 class Server{
     
