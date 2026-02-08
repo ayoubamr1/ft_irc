@@ -20,7 +20,7 @@ Poll (poll()) :
     -Used for non-blocking I/O multiplexing.
     -Returns events like POLLIN (data available), POLLOUT (writable), or POLLHUP (hangup).
     -Does not have a file descriptor limit (unlike select). 
-
+q
 Open (open()) :
 
     -Opens a file, device, or pipe.
@@ -41,3 +41,5 @@ A program would first call open() to get a file descriptor, then pass that descr
 
 you are writing an event loop server.
 You NEED buffers because sockets are non-blocking !!!
+accept() !!!
+I/O multiplexing
