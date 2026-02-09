@@ -14,12 +14,25 @@ class Server{
         static bool _signals;
         std::string _pass;
         std::map<int, Client> _clients;
-        std::map<std::string, Channel> _channels; /// learn how std::map work;
+        // std::map<std::string, Channel> _channels; /// learn how std::map work;
         std::vector<struct pullfd> fds; // learn how std::vector work;
 
     public :
+
+        Server();
+        ~Server();
+
+        void    servInit();
+        void    servSocket();
+        void    AccNewClient();
+        void    RecNewData();
+
+        void    ClearFds();
+        void    ClearClients();
+
+
         
-}
+};
 
 
 

@@ -5,7 +5,7 @@
 #include <unistd.h>
 #include <cstdlib>
 
-#define MY_SOCK_PATH "/home/sigfault0x00/mysocket"
+#define MY_SOCK_PATH "/home/ayameur/mysocket"
 #define LISTEN_BACKLOG 50
 
 int main() {
@@ -17,6 +17,7 @@ int main() {
     unlink(MY_SOCK_PATH);
 
     sfd = socket(AF_UNIX, SOCK_STREAM, 0);
+    std::cout << "Server socket fd = " << sfd << std::endl;
     if (sfd == -1) {
         perror("socket");
         exit(EXIT_FAILURE);
@@ -44,7 +45,8 @@ int main() {
         perror("accept");
         exit(EXIT_FAILURE);
     }
-
+    std::cout << "accept client fd = " << cfd << std::endl;
+ 
     std::cout << "Client connected!" << std::endl;
 
     // Example: read a message from client

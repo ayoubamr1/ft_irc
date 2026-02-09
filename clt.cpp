@@ -61,7 +61,6 @@ int main() {
 
 	std::cout << "Connected to server!" << std::endl;
 
-	// Example: send a message to server
 	const char* msg = "Hello from client!";
 	write(sockfd, msg, strlen(msg));
 
