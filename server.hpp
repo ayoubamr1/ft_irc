@@ -5,6 +5,7 @@
 #include "map"
 #include "client.hpp"
 #include "vector"
+#include "sys/socket.h"
 
 class Server{
     
