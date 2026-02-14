@@ -101,56 +101,70 @@
 // }
 
 //=============================================================//
-#include "limits"
+// #include "limits"
 
-template <typename T>
-T calcuteaverage(const std::vector<T> arr){
+// template <typename T>
+// T calcuteaverage(const std::vector<T> arr){
 
-    size_t lenght = arr.size();
-    T average = 0;
-    for (size_t index = 0; index < lenght; index++){
-        average += arr[index];
-    }
-    // std::cout << "the average is " << average << '\n';
-    average /= lenght;
-    return (average);
-}
+//     size_t lenght = arr.size();
+//     T average = 0;
+//     for (size_t index = 0; index < lenght; index++){
+//         average += arr[index];
+//     }
+//     // std::cout << "the average is " << average << '\n';
+//     average /= lenght;
+//     return (average);
+// }
 
-int getValidnumber(){
-    int num;
-    while (num < 1 || num > 9)
-    {
-        std::cout << "enter number between 1 and 9 : ";
-        std::cin >> num;
-        if (!std::cin)
-            std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    }
-    return (num);
-}
-template <typename T>
-int    Findindex(const std::vector<T>& arr, int val){
-    for (size_t index = 0; index < arr.size(); index++){
-        if (arr[index] == val)
-            return (index);
-    }
-    return -1;
-}
+// int getValidnumber(){
+//     int num;
+//     while (num < 1 || num > 9)
+//     {
+//         std::cout << "enter number between 1 and 9 : ";
+//         std::cin >> num;
+//         if (!std::cin)
+//             std::cin.clear();
+//         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+//     }
+//     return (num);
+// }
+// template <typename T>
+// int    Findindex(const std::vector<T>& arr, int val){
+//     for (size_t index = 0; index < arr.size(); index++){
+//         if (arr[index] == val)
+//             return (index);
+//     }
+//     return -1;
+// }
 
-int main (){
+// int main (){
 
-    // std::vector<int> testscore {84, 92, 76, 81, 56};
-    std::vector arr{ 4, 6, 7, 3, 8, 2, 1, 9 };
+//     // std::vector<int> testscore {84, 92, 76, 81, 56};
+//     std::vector arr{ 4, 6, 7, 3, 8, 2, 1, 9 };
 
-    int num = getValidnumber();
+//     int num = getValidnumber();
 
-    int index = Findindex(arr, num);
-    if (index != -1)
-        std::cout << "The number " << num << " has index " << index << '\n';
-    else
-        std::cout << "The number " << num << " was not found\n";
-    // std::vector<double> testscore1 { 93.2, 88.6, 64.2, 81.0 };
+//     int index = Findindex(arr, num);
+//     if (index != -1)
+//         std::cout << "The number " << num << " has index " << index << '\n';
+//     else
+//         std::cout << "The number " << num << " was not found\n";
+//     // std::vector<double> testscore1 { 93.2, 88.6, 64.2, 81.0 };
     
-    // std::cout << "the average score is " << calcuteaverage(testscore) << '\n';
-    // std::cout << "the average score is " << calcuteaverage(testscore1) << '\n';
-}
+//     // std::cout << "the average score is " << calcuteaverage(testscore) << '\n';
+//     // std::cout << "the average score is " << calcuteaverage(testscore1) << '\n';
+// }
+
+//============================================================//
+#include "set"
+int main() {
+
+    std::set<int> s1 {5,6,4,4,8,9};
+
+
+    // Print the set using a for loop
+    for (std::set<int>::iterator it = s1.begin(); it != s1.end(); it++) {
+        std::cout << *it << " ";
+    }
+    std::cout << std::endl;
+} 

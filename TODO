@@ -43,3 +43,35 @@ you are writing an event loop server.
 You NEED buffers because sockets are non-blocking !!!
 accept() !!!
 I/O multiplexing
+
+
+Certainly! Here’s a step-by-step explanation of the syntax:
+
+std::set<int>
+This declares a set container from the C++ Standard Library that stores elements of type int.
+
+::iterator
+This is a type defined inside std::set<int>. It represents an iterator (like a pointer) that can be used to traverse the set.
+
+std::set<int>::iterator
+This fully qualifies the iterator type for a set of ints.
+
+it
+This is the variable name for the iterator.
+
+= s.begin()
+s is your set variable. The begin() method returns an iterator pointing to the first element in the set.
+
+So, the full line:
+
+--syntax std::array : std::array<type, lenght> name; ==> (define it as consexpr for best practice)
+constexpr std::array<int, 5> arr{1,2,3,4,5};
+constexpr std::array<double, 3>arr{1.2,3.4,5.3};
+constexpr : is an array whose contents are known at compile time and
+we can't modify it;
+That means the compiler can fully evaluate and store it during compilation — not at runtime;
+
+
+--syntax std::vector : std::vector <type> name(lenght); ==> (define it as non-consexpr for best practice)
+std::vector <int> vec(5);
+std::vector <string> vec{"hello", "containers"};
