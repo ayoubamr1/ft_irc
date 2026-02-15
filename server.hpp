@@ -6,6 +6,7 @@
 #include "client.hpp"
 #include "vector"
 #include "sys/socket.h"
+#include "netinet/in.h"
 
 class Server{
     
