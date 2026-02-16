@@ -7,6 +7,8 @@
 #include "vector"
 #include "sys/socket.h"
 #include "netinet/in.h"
+#include "poll.h"
+#include "fcntl.h"
 
 class Server{
     
@@ -15,9 +17,10 @@ class Server{
         int _port;
         static bool _signals;
         std::string _pass;
-        std::map<int, Client> _clients;
+        // std::map<int, Client> _clients;
+         std::vector<Client> _clients;
         // std::map<std::string, Channel> _channels; /// learn how std::map work;
-        std::vector<struct pullfd> fds; // learn how std::vector work;
+        std::vector<struct pollfd> fds; // learn how std::vector work;
 
     public :
 
@@ -27,9 +30,9 @@ class Server{
         void    servInit();
         void    servSocket();
         void    AccNewClient();
-        void    RecNewData();
+        void    RecNewData(int i);
 
-        void    ClearFds();
+        void    CloseFds();
         void    ClearClients();
 
 

@@ -7,6 +7,10 @@ _isregistered(false) {}
 
 Client::~Client() {}
 
+void	Client::SetFd(int fd){
+	this->_fd = fd;
+}
+
 void	Client::set_buffer(const std::string buffer){
 	this->_buffer = buffer;
 }
@@ -33,6 +37,10 @@ void	Client::set_servername(const std::string servername){
 
 void	Client::set_realname(const std::string realname){
 	this->_realname = realname;
+}
+
+int	Client::getFd() const{
+	return (_fd);
 }
 
 std::string	Client::get_buffer() const{

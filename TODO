@@ -1,6 +1,28 @@
 -socket(): This function creates an endpoint for communication (a socket) and returns a file descriptor that refers to it. 
 It specifies the communication domain (e.g., AF_INET for IPv4), socket type (e.g., SOCK_STREAM for TCP), and protocol.
 
+struct sockaddr_in {
+    sa_family_t    sin_family;
+    in_port_t      sin_port;
+    struct in_addr sin_addr;
+};
+
+struct sockaddr {
+    sa_family_t sa_family;
+    char        sa_data[14];
+};
+
+👉we cast sockaddr_n ((struct sockaddr*)&add) because bind is designed to accept a generic socket address , and struct sockaddr_in is a specific
+ipv4 address structure.
+👉and we can't overload bind() because it is C function.
+so in the typecast : we don't convert the data , it's only says : 
+“Please treat the same memory as a struct sockaddr.”
+
+
+
+
+
+
 -bind(): This function assigns a local address (IP address and port number) to the socket created by socket(). Sockets are initially unnamed, so bind() connects the socket to a specific network interface and port, allowing it to receive data addressed to that location.
 
 -listen(): This function indicates a readiness to accept incoming client connections on the bound socket. It also creates a queue for pending connection requests. Once listen() is called, the socket is a "listening socket" and cannot be used to initiate connections itself.
@@ -12,6 +34,14 @@ It specifies the communication domain (e.g., AF_INET for IPv4), socket type (e.g
 These functions are used to monitor multiple file descriptors (sockets) to see if I/O operations (like reading or writing data) are possible on any of them without blocking the entire program. 
 
 -poll(): This function checks a set of file descriptors for activity (e.g., if data is available to read). It allows a program to monitor many sockets efficiently and returns when one or more events occur or a timeout is reached. It uses fewer system calls than some older methods but transfers more data per call.
+
+Passing the address of the first element of your vector simply gives poll() a pointer to a contiguous array, and inside poll() the kernel:
+
+👉 copies your array in,
+👉 watches the listed file descriptors,
+👉 fills revents,
+👉 and copies the array back to your vector.
+
 
 
 Poll (poll()) :
