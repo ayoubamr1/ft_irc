@@ -9,6 +9,7 @@
 #include "netinet/in.h"
 #include "poll.h"
 #include "fcntl.h"
+#include "unistd.h"
 
 class Server{
     
@@ -30,7 +31,7 @@ class Server{
         void    servInit();
         void    servSocket();
         void    AccNewClient();
-        void    RecNewData(int i);
+        void    RecvNewData(int i);
 
         void    CloseFds();
         void    ClearClients();

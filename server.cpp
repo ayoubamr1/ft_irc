@@ -19,7 +19,7 @@ void Server::servInit(){
 				if (fds[i].fd == _socketServ)
 					AccNewClient();
 				else
-					RecNewData(fds[i].fd);
+					RecvNewData(fds[i].fd);
 			}
 		}
 	}
@@ -74,11 +74,22 @@ void	Server::AccNewClient(){
 	std::cout << "======Client " << clientFd << " Connected=======" << std::endl;
 }
 
-void	Server::RecNewData(int fd){
+void	Server::RecvNewData(int fd){
 
+	char buffer[1024];
+	
 
+	ssize_t bytes = recv(fd, buffer, sizeof(buffer) - 1, 0);
+	if (bytes <= 0){
+		
+		std::cout << "Client " << fd << " Discconected" << std::endl;
+		// ClearClients();
+		close(fd);
+	}
+	else{
 
-
-
+		buffer[bytes] = '\0';
+		std::cout << "Client " << fd << " Data " << buffer << std::endl;
+	}
 	
 }
