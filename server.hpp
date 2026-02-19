@@ -17,7 +17,7 @@ class Server{
         int _socketServ;
         int _port;
         static bool _signals;
-        std::string _pass;
+        std::string _password;
         // std::map<int, Client> _clients;
          std::vector<Client> _clients;
         // std::map<std::string, Channel> _channels; /// learn how std::map work;
@@ -28,7 +28,7 @@ class Server{
         Server();
         ~Server();
 
-        void    servInit();
+        void    servInit(int port, std::string pass);
         void    servSocket();
         void    AccNewClient();
         void    RecvNewData(int i);

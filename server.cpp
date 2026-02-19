@@ -7,8 +7,9 @@ Server::Server() : _socketServ (-1) {}
 Server::~Server() {}
 
 
-void Server::servInit(){
-	this->_port = 5555;
+void Server::servInit(int port, std::string pass){
+	this->_port = port;
+	this->_password = pass;
 	servSocket();
 	while (Server::_signals == false){
 		
@@ -68,7 +69,7 @@ void	Server::AccNewClient(){
 
 	Cli.SetFd(clientFd);
 	// Cli.set_ipadd(inet_ntoa(Cliaddr.sin_addr)); // need  convert the ip address to string
-	_clients.push_back(Cli);
+	_clients.push_back(Cli); // prefered to use map instead of vector;
 	fds.push_back(NewPoll);
 
 	std::cout << "======Client " << clientFd << " Connected=======" << std::endl;
