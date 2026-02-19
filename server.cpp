@@ -7,7 +7,7 @@ Server::Server() : _socketServ (-1) {}
 Server::~Server() {}
 
 
-void Server::servInit(int port, std::string pass){
+void Server::CreatServer(int port, std::string pass){
 	this->_port = port;
 	this->_password = pass;
 	servSocket();

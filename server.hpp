@@ -28,7 +28,7 @@ class Server{
         Server();
         ~Server();
 
-        void    servInit(int port, std::string pass);
+        void    CreatServer(int port, std::string pass);
         void    servSocket();
         void    AccNewClient();
         void    RecvNewData(int i);
