@@ -39,6 +39,10 @@ void	Client::set_realname(const std::string realname){
 	this->_realname = realname;
 }
 
+void	Client::set_isregistered(bool registered){
+	this->_isregistered = registered;
+}
+
 int	Client::getFd() const{
 	return (_fd);
 }
@@ -73,4 +77,12 @@ bool	Client::get_isregistered() const{
 
 void	Client::erase_buffer(size_t pos){
 	this->_buffer.erase(0, pos);
+}
+
+void	Client::SetAuthState(int state){
+	this->_authState = state;
+}
+
+int		Client::GetAuthState() const {
+	return (this->_authState);
 }

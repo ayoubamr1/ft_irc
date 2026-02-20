@@ -18,6 +18,8 @@ class Client{
 		std::string _realname;
 		bool		_isregistered;
 
+		int			_authState;
+
 	public :
 
 		Client();
@@ -31,6 +33,7 @@ class Client{
 		void	set_hostname(const std::string);
 		void	set_servername(const std::string);
 		void	set_realname(const std::string);
+		void	set_isregistered(bool registered);
 
 		std::string	get_buffer()  const;
 		std::string get_nickname() const;
@@ -43,7 +46,8 @@ class Client{
 
 		void	erase_buffer(size_t pos);
 
-
+		void	SetAuthState(int state);
+        int		GetAuthState() const;
 
 
 };

@@ -18,6 +18,8 @@ class Server{
         int _port;
         static bool _signals;
         std::string _password;
+        // bool		_isregistered;
+
         // std::map<int, Client> _clients;
          std::vector<Client> _clients;
         // std::map<std::string, Channel> _channels; /// learn how std::map work;
@@ -32,6 +34,11 @@ class Server{
         void    servSocket();
         void    AccNewClient();
         void    RecvNewData(int i);
+        // void    Authentication();
+
+        void	ProcessAuth(int fd, std::string data, size_t index);
+        bool    IsNickTaken(std::string nick);
+        void    RemoveClient(int fd);
 
         void    CloseFds();
         void    ClearClients();

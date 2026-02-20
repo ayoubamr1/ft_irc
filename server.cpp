@@ -11,6 +11,7 @@ void Server::CreatServer(int port, std::string pass){
 	this->_port = port;
 	this->_password = pass;
 	servSocket();
+	// Authentication();
 	while (Server::_signals == false){
 		
 		int res = poll(&fds[0], fds.size(), -1); // pretection;
