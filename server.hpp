@@ -20,8 +20,8 @@ class Server{
         std::string _password;
         // bool		_isregistered;
 
-        // std::map<int, Client> _clients;
-         std::vector<Client> _clients;
+        std::map<int, Client> _clients;
+        //  std::vector<Client> _clients;
         // std::map<std::string, Channel> _channels; /// learn how std::map work;
         std::vector<struct pollfd> fds; // learn how std::vector work;
 
@@ -36,9 +36,11 @@ class Server{
         void    RecvNewData(int i);
         // void    Authentication();
 
-        void	ProcessAuth(int fd, std::string data, size_t index);
-        bool    IsNickTaken(std::string nick);
+        void	ProcessAuth(int fd, std::string data);
+        bool    IsNickTaken(std::string &nick);
         void    RemoveClient(int fd);
+        void    HundelClientBuffer(int fd);
+        void    processLine(std::string &line , int fd);
 
         void    CloseFds();
         void    ClearClients();

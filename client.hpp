@@ -10,18 +10,22 @@ class Client{
 		int _fd;
 		std::string _ipaddress;
 		std::string _buffer;
-
+		
 		std::string _nickname;
 		std::string _username;
 		std::string _hostname;
 		std::string _servername;
 		std::string _realname;
+		
 		bool		_isregistered;
-
+		bool		_passAccepted;
+		bool		_hasNick;
+		bool		_hasUser;		
+		
 		int			_authState;
-
-	public :
-
+		
+		public :
+		
 		Client();
 		Client(int fd);
 		~Client();
@@ -33,7 +37,13 @@ class Client{
 		void	set_hostname(const std::string);
 		void	set_servername(const std::string);
 		void	set_realname(const std::string);
-		void	set_isregistered(bool registered);
+		void	set_isregistered();
+		void	set_passAccepted();
+		void	set_hasNick();
+		void	set_hasUser();
+		
+		void	SetAuthState(int state);
+
 
 		std::string	get_buffer()  const;
 		std::string get_nickname() const;
@@ -43,10 +53,12 @@ class Client{
 		std::string get_realname() const;
 		bool 		get_isregistered() const;
 		int			getFd() const;
+		bool		get_passAccepted() const;
+		bool		get_hasNick() const;
+		bool		get_hasUser() const;
 
 		void	erase_buffer(size_t pos);
 
-		void	SetAuthState(int state);
         int		GetAuthState() const;
 
 

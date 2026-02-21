@@ -3,7 +3,7 @@
 Client::Client() {}
 
 Client::Client(int fd) : _fd (fd), _ipaddress(""), _buffer(""), _nickname(""), _username(""),
-_isregistered(false) {}
+_isregistered(false), _passAccepted(false), _hasNick(false), _hasUser(false){}
 
 Client::~Client() {}
 
@@ -39,8 +39,20 @@ void	Client::set_realname(const std::string realname){
 	this->_realname = realname;
 }
 
-void	Client::set_isregistered(bool registered){
-	this->_isregistered = registered;
+void	Client::set_isregistered(){
+	this->_isregistered = true;
+}
+
+void	Client::set_passAccepted(){
+	this->_passAccepted = true;
+}
+
+void	Client::set_hasNick(){
+	this->_hasNick = true;
+}
+
+void	Client::set_hasUser(){
+	this->_hasUser = true;
 }
 
 int	Client::getFd() const{
@@ -85,4 +97,16 @@ void	Client::SetAuthState(int state){
 
 int		Client::GetAuthState() const {
 	return (this->_authState);
+}
+
+bool	Client::get_passAccepted() const{
+	return (this->_passAccepted);
+}
+
+bool	Client::get_hasNick() const{
+	return (this->_hasNick);
+}
+
+bool	Client::get_hasUser() const{
+	return (this->_hasUser);
 }

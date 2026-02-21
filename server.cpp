@@ -54,44 +54,89 @@ void	Server::servSocket(){
 }
 
 void	Server::AccNewClient(){
-	Client Cli;
-	struct pollfd NewPoll;
-	struct sockaddr_in Cliaddr;
-	socklen_t len = sizeof(Cliaddr);
+	
+	while(true){
 
-	int clientFd = accept(_socketServ, (struct sockaddr*)&(Cliaddr),&len);
-	if (clientFd == -1)
-		std::cout << "accept failled\n"; return;
-	fcntl(clientFd, F_SETFL, O_NONBLOCK); // protection
+		Client Cli;
+		struct pollfd NewPoll;
+		struct sockaddr_in Cliaddr;
+		socklen_t len = sizeof(Cliaddr);
 
-	NewPoll.fd = clientFd;
-	NewPoll.events = POLLIN;
-	NewPoll.revents = 0;
-
-	Cli.SetFd(clientFd);
-	// Cli.set_ipadd(inet_ntoa(Cliaddr.sin_addr)); // need  convert the ip address to string
-	_clients.push_back(Cli); // prefered to use map instead of vector;
-	fds.push_back(NewPoll);
-
-	std::cout << "======Client " << clientFd << " Connected=======" << std::endl;
+		int clientFd = accept(_socketServ, (struct sockaddr*)&(Cliaddr),&len);
+		if (clientFd == -1){
+			std::cout << "accept failled\n"; 
+			return;
+		}
+		fcntl(clientFd, F_SETFL, O_NONBLOCK); // protection
+		
+		NewPoll.fd = clientFd;
+		NewPoll.events = POLLIN;
+		NewPoll.revents = 0;
+		
+		Cli.SetFd(clientFd);
+		// Cli.set_ipadd(inet_ntoa(Cliaddr.sin_addr)); // need  convert the ip address to string
+		// _clients.push_back(Cli); // prefered to use map instead of vector;
+		_clients[clientFd] = Cli;
+		fds.push_back(NewPoll);
+		
+		std::cout << "======Client " << clientFd << " Connected=======" << std::endl;
+	}
 }
 
 void	Server::RecvNewData(int fd){
 
-	char buffer[1024];
+	std::map<int, Client>::iterator it = _clients.find(fd);
+	if (it == _clients.end())
+		return;
+	Client &c = it->second;
 	
-
+	char buffer[1024];
 	ssize_t bytes = recv(fd, buffer, sizeof(buffer) - 1, 0);
-	if (bytes <= 0){
+	if (bytes == 0){
 		
 		std::cout << "Client " << fd << " Discconected" << std::endl;
 		// ClearClients();
 		close(fd);
+		return;
 	}
-	else{
-
-		buffer[bytes] = '\0';
-		std::cout << "Client " << fd << " Data " << buffer << std::endl;
+	if (bytes < 0){
+		if (errno == EAGAIN || errno == EWOULDBLOCK)
+			return ;
+		// ClearClients();
+		close(fd);
+		return;
 	}
+	c.get_buffer().append(buffer, bytes);
+	// c.set_buffer(buffer);
+	HundelClientBuffer(fd);
 	
+}
+
+void	Server::HundelClientBuffer(int fd){
+	
+	std::map<int, Client>::iterator it = _clients.find(fd);
+	if (it == _clients.end())
+		return ;
+	
+	Client &c = it->second;
+	size_t pos;
+	
+	while (pos = c.get_buffer().find("\r\n") != std::string::npos){
+		std::string line = c.get_buffer().substr(0, pos);
+		c.get_buffer().erase(0, pos + 2);
+		processLine(line, fd);
+	}
+}
+
+void	Server::processLine(std::string &line, int fd){
+
+	std::map<int, Client>::iterator it = _clients.find(fd);
+	if (it == _clients.end())
+		return ;
+	Client &c = it->second;
+	if (!c.get_isregistered())
+		ProcessAuth(fd, line);
+	// else{
+	// 	// processCommande(fd, line);
+	// }
 }
