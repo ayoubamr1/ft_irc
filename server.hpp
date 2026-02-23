@@ -10,6 +10,8 @@
 #include "poll.h"
 #include "fcntl.h"
 #include "unistd.h"
+#include "cstdlib"
+#include "cerrno"
 
 class Server{
     

@@ -25,7 +25,7 @@ void Server::CreatServer(int port, std::string pass){
 			}
 		}
 	}
-	CloseFds();
+	// CloseFds();
 }
 
 void	Server::servSocket(){
@@ -121,7 +121,7 @@ void	Server::HundelClientBuffer(int fd){
 	Client &c = it->second;
 	size_t pos;
 	
-	while (pos = c.get_buffer().find("\r\n") != std::string::npos){
+	while ((pos = c.get_buffer().find("\r\n")) != std::string::npos){
 		std::string line = c.get_buffer().substr(0, pos);
 		c.get_buffer().erase(0, pos + 2);
 		processLine(line, fd);
