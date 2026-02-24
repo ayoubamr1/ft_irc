@@ -14,6 +14,8 @@ int main (int ac , char **av){
 	int port = atoi(av[1]);
 	char *pass = av[2];
 
+	// std::cout << "port = : " << port << " password = : " << pass << std::endl;
+
 	ser.CreatServer(port, pass);
 
 }

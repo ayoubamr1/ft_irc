@@ -30,6 +30,7 @@ void Server::CreatServer(int port, std::string pass){
 
 void	Server::servSocket(){
 	
+	std::cout << "==============================\n";
 	struct sockaddr_in addr;
 	struct pollfd NewPoll;
 	addr.sin_family = AF_INET;
@@ -55,7 +56,7 @@ void	Server::servSocket(){
 
 void	Server::AccNewClient(){
 	
-	while(true){
+	// while(true){
 
 		Client Cli;
 		struct pollfd NewPoll;
@@ -80,7 +81,7 @@ void	Server::AccNewClient(){
 		fds.push_back(NewPoll);
 		
 		std::cout << "======Client " << clientFd << " Connected=======" << std::endl;
-	}
+	// }
 }
 
 void	Server::RecvNewData(int fd){
@@ -106,8 +107,9 @@ void	Server::RecvNewData(int fd){
 		close(fd);
 		return;
 	}
-	c.get_buffer().append(buffer, bytes);
-	// c.set_buffer(buffer);
+	// c.get_buffer().append(buffer, bytes);
+	c.set_buffer(buffer);
+	std::cout << "Buffer : "<< c.get_buffer() << std::endl;
 	HundelClientBuffer(fd);
 	
 }
