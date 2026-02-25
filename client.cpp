@@ -1,9 +1,16 @@
 #include "client.hpp"
 
-Client::Client() {}
+Client::Client() : _fd(-1), _ipaddress(""), _buffer(""), _nickname(""), _username(""),
+_hostname(""), _servername(""), _realname(""),
+_isregistered(false), _passAccepted(false), _hasNick(false), _hasUser(false),
+_authState(0) {}
 
-Client::Client(int fd) : _fd (fd), _ipaddress(""), _buffer(""), _nickname(""), _username(""),
-_isregistered(false), _passAccepted(false), _hasNick(false), _hasUser(false){}
+// Client::Client(int fd) : _fd (fd), _ipaddress(""), _buffer(""), _nickname(""), _username(""),
+// _isregistered(false), _passAccepted(false), _hasNick(false), _hasUser(false){}
+
+
+ Client::Client(int fd) : _fd (fd), _ipaddress(""), _buffer(""), _nickname(""), _username(""),
+_isregistered(false), _passAccepted(false), _hasNick(false), _hasUser(false), _authState(0){}
 
 Client::~Client() {}
 

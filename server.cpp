@@ -157,7 +157,7 @@ void	Server::HundelClientBuffer(int fd){
 		c.get_buffer().erase(0, pos + 1);
 		// buf.erase(0, pos + 1);
 		if (!line.empty()){
-			std::cout << "Buffer line found: [" << line << "]" << std::endl;
+			// std::cout << "Buffer line found: [" << line << "]" << std::endl;
 			processLine(line, fd);
 		}
 	}
@@ -166,14 +166,14 @@ void	Server::HundelClientBuffer(int fd){
 
 void	Server::processLine(std::string &line, int fd){
 
-	std::cout << "process line : "<< line << std::endl;
+	// std::cout << "process line : "<< line << std::endl;
 	std::map<int, Client>::iterator it = _clients.find(fd);
 	if (it == _clients.end())
 		return ;
 	Client &c = it->second;
 	if (!c.get_isregistered()){
 		ProcessAuth(fd, line);
-		return ;
+		// return ;
 	}
 	else{
 	// 	// processCommande(fd, line);

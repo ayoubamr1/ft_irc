@@ -23,7 +23,7 @@
 // }
 
 void	Server::ProcessAuth(int fd, std::string data){
-    std::cout << ">>> ProcessAuth called with: " << data << std::endl;
+    // std::cout << ">>> ProcessAuth called with: " << data << std::endl;
 
     std::string cmd;
     std::string arg;
@@ -41,10 +41,10 @@ void	Server::ProcessAuth(int fd, std::string data){
         arg = data.substr(pos + 1);
     }
 
-    std::cout << "CMD: [" << cmd << "] ARG: [" << arg << "]" << std::endl;
+    // std::cout << "CMD: [" << cmd << "] ARG: [" << arg << "]" << std::endl;
 
     if (cmd == "PASS"){
-        std::cout << "Processing PASS command" << std::endl;
+        // std::cout << "Processing PASS command" << std::endl;
         if (arg.empty()){
             send(fd ,":server 461 PASS :Not enough parameters\r\n", 42, 0);
             return ;
@@ -54,18 +54,18 @@ void	Server::ProcessAuth(int fd, std::string data){
             return ;
         if (arg == _password){
             c.set_passAccepted();
-            std::cout << "PASS accepted for client " << fd << std::endl;
+            // std::cout << "PASS accepted for client " << fd << std::endl;
         }
         else{
             send(fd, ":server 464 :Password incorrect\r\n", 36, 0);
-            std::cout << "PASS rejected for client " << fd << std::endl;
+            // std::cout << "PASS rejected for client " << fd << std::endl;
             RemoveClient(fd);
             close(fd);
             return;
         }
     }
     else if (cmd == "NICK"){
-        std::cout << "Processing NICK command" << std::endl;
+        // std::cout << "Processing NICK command" << std::endl;
         if (arg.empty()){
             send(fd, ":server 431 :No nickname given\r\n", 36, 0);
             return;
@@ -76,17 +76,17 @@ void	Server::ProcessAuth(int fd, std::string data){
         }
         c.set_nickname(arg);
         c.set_hasNick();
-        std::cout << "NICK set to: " << arg << " for client " << fd << std::endl; 
+        // std::cout << "NICK set to: " << arg << " for client " << fd << std::endl; 
     }
     else if (cmd == "USER"){
-        std::cout << "Processing USER command" << std::endl;
+        // std::cout << "Processing USER command" << std::endl;
         if (arg.empty()){
             send(fd, ":server 461 USER :Not enough parameters\r\n", 42, 0);
             return;
         }
         c.set_username(arg);
         c.set_hasUser();
-        std::cout << "USER set to: " << arg << " for client " << fd << std::endl;
+        // std::cout << "USER set to: " << arg << " for client " << fd << std::endl;
     }
 
     else{
@@ -95,8 +95,8 @@ void	Server::ProcessAuth(int fd, std::string data){
         return;
     }
 
-    std::cout << "Checking auth: pass=" << c.get_passAccepted() << " nick=" 
-              << c.get_hasNick() << " user=" << c.get_hasUser() << std::endl;
+    // std::cout << "Checking auth: pass=" << c.get_passAccepted() << " nick=" 
+            //   << c.get_hasNick() << " user=" << c.get_hasUser() << std::endl;
 
     if (!c.get_isregistered() && c.get_passAccepted()
         && c.get_hasNick() && c.get_hasUser()){
