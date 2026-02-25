@@ -57,7 +57,7 @@ void	Server::ProcessAuth(int fd, std::string data){
             // std::cout << "PASS accepted for client " << fd << std::endl;
         }
         else{
-            send(fd, ":server 464 :Password incorrect\r\n", 36, 0);
+            send(fd, ":server 464 :Password incorrect\n", 32, 0);
             // std::cout << "PASS rejected for client " << fd << std::endl;
             RemoveClient(fd);
             close(fd);

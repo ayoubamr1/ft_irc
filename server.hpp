@@ -12,6 +12,7 @@
 #include "unistd.h"
 #include "cstdlib"
 #include "cerrno"
+#include "cstring"
 
 class Server{
     

@@ -37,6 +37,7 @@ void	Server::servSocket(){
 	std::cout << "==============================\n";
 	struct sockaddr_in addr;
 	struct pollfd NewPoll;
+	std::memset(&addr, 0, sizeof(addr));
 	addr.sin_family = AF_INET;
 	addr.sin_port = htons(this->_port);
 	addr.sin_addr.s_addr = INADDR_ANY;
@@ -48,17 +49,21 @@ void	Server::servSocket(){
 		std::exit(1);
 		// close(fds);
 	}
-	int opt;
+	int opt = 1;
 	if (setsockopt(_socketServ, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0){ // need to search for the flags SOL_SOCKET and SOL_REUSEADDR
-		std::cout << "Error in bind port " << this->_port << std::endl;
+		// std::cout << "Error in bind port " << this->_port << std::endl;
+		 perror("setsockopt");
 		std::exit(1);
 	}
 
 	if (bind(_socketServ, (struct sockaddr *) &addr, sizeof(addr)) < 0){
-		std::cout << "Error in binding\n";
+		// std::cout << "Error in binding\n";
+		 perror("bind");
+		 exit(1);
 	} // protection !!!
 	if (listen(_socketServ, SOMAXCONN) < 0){
-		std::cout << "Error in listning\n";
+		// std::cout << "Error in listning\n";
+		 perror("listen");
 	} // protection !!!
 
 

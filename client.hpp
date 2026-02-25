@@ -45,17 +45,17 @@ class Client{
 		void	SetAuthState(int state);
 
 
-		std::string	get_buffer()  const;
-		std::string get_nickname() const;
-		std::string	get_username() const;
-		std::string get_hostname() const;
-		std::string get_servername() const;
-		std::string get_realname() const;
-		bool 		get_isregistered() const;
-		int			getFd() const;
-		bool		get_passAccepted() const;
-		bool		get_hasNick() const;
-		bool		get_hasUser() const;
+		std::string&	get_buffer()  ;
+		std::string 	get_nickname() const;
+		std::string		get_username() const;
+		std::string 	get_hostname() const;
+		std::string 	get_servername() const;
+		std::string 	get_realname() const;
+		bool 			get_isregistered() const;
+		int				getFd() const;
+		bool			get_passAccepted() const;
+		bool			get_hasNick() const;
+		bool			get_hasUser() const;
 
 		void	erase_buffer(size_t pos);
 

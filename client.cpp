@@ -66,7 +66,7 @@ int	Client::getFd() const{
 	return (_fd);
 }
 
-std::string	Client::get_buffer() const{
+std::string	&Client::get_buffer() {
 	return (_buffer);
 }
 
