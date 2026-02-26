@@ -13,6 +13,7 @@
 #include "cstdlib"
 #include "cerrno"
 #include "cstring"
+#include <arpa/inet.h>
 
 class Server{
     

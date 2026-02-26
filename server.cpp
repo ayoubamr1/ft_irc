@@ -95,7 +95,7 @@ void	Server::AccNewClient(){
 		NewPoll.revents = 0;
 		
 		Cli.SetFd(clientFd);
-		// Cli.set_ipadd(inet_ntoa(Cliaddr.sin_addr)); // need  convert the ip address to string
+		Cli.set_ipadd(inet_ntoa(Cliaddr.sin_addr)); // need  convert the ip address to string
 		// _clients.push_back(Cli); // prefered to use map instead of vector;
 		_clients[clientFd] = Cli;
 		fds.push_back(NewPoll);
