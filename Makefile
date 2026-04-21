@@ -1,25 +1,46 @@
-NAME = IRC
+NAME 	=	ircserv
+CXX 		=	c++
 
-CPP = c++
+HEADER 	=	./Myserverserver/server.hpp \
+			./client/client.hpp \
+			./channel/channel.hpp \
+			
 
-CPPFLAGS = #-Wall -Wextra -Werror -std=c++98
+CXXFLAGS 	= 	 -Wall -Wextra -Werror -std=c++98 -fsanitize=address -g3
 
-SRC = irc.cpp Authentication.cpp client.cpp server.cpp \
+SRC 	=	./Myserver/server.cpp \
+			./Myserver/Authentication.cpp \
+			./Myserver/server_utils.cpp \
+			./client/client.cpp \
+			./channel/channel.cpp \
+			./channel/utils_channel.cpp \
+			./join/join.cpp \
+			./mode/mode.cpp \
+			./mode/topic.cpp \
+			./mode/privmsg.cpp \
+			./parsing/parsing.cpp \
+			./invite/invite.cpp \
+			./invite/utils.cpp \
+			./kick/kick.cpp \
+			main.cpp \
 
-OBJC = $(SRC:.cpp=.o)
+#./Myserver/Bot.cpp
+OBJ 	= 	${SRC:.cpp=.o}
 
-all : $(NAME)
+all: ${NAME}
 
-%.o : %.cpp %.hpp
-	$(CPP) -c $(CPPFLAGS) $< -o $@
+${NAME} : ${OBJ}
+	 ${CXX} $(CXXFLAGS) ${OBJ} -o ${NAME}
 
-$(NAME) : $(OBJC)
-	$(CPP) $(CPPFLAGS) $(OBJC) -o $(NAME)
+%.o : %.cpp $(HEADER) 
+	 ${CXX} $(CXXFLAGS)  -c $< -o $@
+	
+clean :
+	@rm -f ${OBJ}
 
-clean : 
-	rm -rf $(OBJC)
+re: fclean all
 
 fclean : clean
-	rm -rf $(NAME)
-
-re : fclean all 
+	@rm -f ${NAME}
+	
+.PHONY: all clean fclean re

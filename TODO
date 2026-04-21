@@ -2,10 +2,25 @@
 It specifies the communication domain (e.g., AF_INET for IPv4), socket type (e.g., SOCK_STREAM for TCP), and protocol.
 
 struct sockaddr_in {
-    sa_family_t    sin_family;
+    sa_family_t    sin_family; IPV4 or IPV6
     in_port_t      sin_port;
-    struct in_addr sin_addr;
+    struct in_addr sin_addr; , here we tell your server who want to coonect to it.
+                               INADDR_ANY : any address : local host , remote clients ...
+                               or you specify Only connections to some add ip , or you 
+                               specify only connect to localhost : server.sin_addr.s_addr = inet_addr("127.0.0.1");
 };
+
+inet_addr("127.0.0.1") : This function converts an IP address from string format to binary format.
+                         Because internally, sockets do NOT use strings like: "127.0.0.1"
+                         They use a 32-bit integer representation.
+                         so : in_addr_t inet_addr(const char *cp) : cp → string IP address
+                                                                    returns → IP in network byte order
+                        Because sin_addr.s_addr expects: binary number not a string.
+
+
+inet_addr()	string → binary
+inet_ntoa()	binary → string
+
 
 struct sockaddr {
     sa_family_t sa_family;
@@ -22,26 +37,94 @@ so in the typecast : we don't convert the data , it's only says :
 
 
 
+- setsockopt :  int setsockopt(int sockfd, int level, int optname,const void *optval, 
+                socklen_t optlen);
+                Parameter	Meaning
+                sockfd	    your socket file descriptor
+                level	    where option is defined (usually SOL_SOCKET)
+                optname	    which option you want
+                optval	    value you want to set
+                optlen	    size of the value
+setsockopt(_socketServ, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0) : 
+SO_REUSEADDR : Allow me to reuse this port immediately.
+&opt : Pointer to value you want to set , 1 enable , 0 disable.
+so without this syscall : you will constantly hit : port already in use.
 
--bind(): This function assigns a local address (IP address and port number) to the socket created by socket(). Sockets are initially unnamed, so bind() connects the socket to a specific network interface and port, allowing it to receive data addressed to that location.
+-bind(): This function assigns a local address (IP address and port number) to the socket created by socket(). 
+Sockets are initially unnamed, so bind() connects the socket to a specific network interface and port, 
+allowing it to receive data addressed to that location.
 
--listen(): This function indicates a readiness to accept incoming client connections on the bound socket. It also creates a queue for pending connection requests. Once listen() is called, the socket is a "listening socket" and cannot be used to initiate connections itself.
+-listen(): This function indicates a readiness to accept incoming client connections 
+on the bound socket. It also creates a queue for pending connection requests. 
+Once listen() is called, the socket is a "listening socket" and cannot be used 
+to initiate connections itself.
+there is 2 queue in TCP connection : 
+-. SYN Queue (Half-open connections)
+-Accept Queue (Fully connected clients) : SYN|SYN-ACK|ACK
 
--accept(): This function is used by the server to accept a client connection request from the queue of pending connections. It blocks the caller until a connection is present (unless the socket is set to non-blocking mode). When a connection is accepted, accept() creates a new socket for the actual data exchange with the client and returns its file descriptor, while the original listening socket remains open to accept more connections.
 
--recv(): This function is used to receive incoming data on a connected socket. It reads data from the socket into a specified buffer. The corresponding function for sending data is send(). 
+-accept(): This function is used by the server to accept a client connection request 
+from the queue of pending connections. It blocks the caller until a connection is 
+present (unless the socket is set to non-blocking mode). When a connection is accepted, 
+accept() creates a new socket for the actual data exchange with the client and returns 
+its file descriptor, while the original listening socket remains open to accept more 
+connections.
+in accept client :  The kernel fills the struct for you
 
-These functions are used to monitor multiple file descriptors (sockets) to see if I/O operations (like reading or writing data) are possible on any of them without blocking the entire program. 
+accept() does this internally:
 
--poll(): This function checks a set of file descriptors for activity (e.g., if data is available to read). It allows a program to monitor many sockets efficiently and returns when one or more events occur or a timeout is reached. It uses fewer system calls than some older methods but transfers more data per call.
+waits for client connection
+when client connects
+OS writes client IP + port into your struct
 
-Passing the address of the first element of your vector simply gives poll() a pointer to a contiguous array, and inside poll() the kernel:
+So accept() overwrites:
+
+client.sin_family
+client.sin_port
+client.sin_addr
+
+-fcntl(clientFd, F_SETFL, O_NONBLOCK) == -1 : F_SETFL meaning set the flag of
+clientFd to O_NONBLOCK , because when we accept new client , the fd by default
+created with blocking , so when a client connect and hasen't send a data , 
+the server freeze , and still waiting for data.and this is a prob , because 
+we need to hundle multiple client simultaneously and asynchronous communication.
+
+-recv(): This function is used to receive incoming data on a connected socket. 
+It reads data from the socket into a specified buffer. The corresponding function for sending data is send(). 
+
+These functions are used to monitor multiple file descriptors (sockets) to see if I/O operations 
+(like reading or writing data) are possible on any of them without blocking the entire program. 
+
+-poll(): This function checks a set of file descriptors for activity 
+(e.g., if data is available to read). It allows a program to monitor many sockets 
+efficiently and returns when one or more events occur or a timeout is reached. 
+It uses fewer system calls than some older methods but transfers more data per call.
+
+Passing the address of the first element of your vector simply gives poll() a pointer 
+to a contiguous array, and inside poll() the kernel:
 
 👉 copies your array in,
 👉 watches the listed file descriptors,
 👉 fills revents,
 👉 and copies the array back to your vector.
 
+ every time you call select or poll, the kernel needs to check from scratch 
+ whether your file descriptors are available for writing.
+ The kernel doesn’t remember the list of file descriptors it’s 
+ supposed to be monitoring!
+
+Similar to select(), but instead of using bitmasks, poll() uses an array 
+of pollfd structures, making it more scalable and flexible.
+Each pollfd structure has:
+-fd: The file descriptor.
+-events: The types of events to monitor (e.g., POLLIN, POLLOUT).
+-revents: The events that occurred (e.g., POLLIN, POLLOUT).
+
+advantages : 
+-No FD set size limit: poll() doesn't have a hard limit on the number 
+of file descriptors (beyond system limits).
+-More flexible: The pollfd structure is extensible, allowing the monitoring o
+f different types of events for each file descriptor.
 
 
 Poll (poll()) :
@@ -58,15 +141,24 @@ Open (open()) :
     -Requires flags like O_RDONLY, O_WRONLY, O_RDWR, and often O_NONBLOCK. 
 
 Usage Scenario : 
-A program would first call open() to get a file descriptor, then pass that descriptor to poll() to wait for data to arrive, and finally call read() once poll() indicates the file is ready. 
+A program would first call open() to get a file descriptor, then pass that descriptor 
+to poll() to wait for data to arrive, and finally call read() once poll() indicates 
+the file is ready. 
 
 
-<==> Workflow: open() creates the file descriptor, and poll() is subsequently called on that   descriptor to determine if read() or write() will succeed immediately
+<==> Workflow: open() creates the file descriptor, and poll() is subsequently called 
+on that descriptor to determine if read() or write() will succeed immediately
 
 
 
 
--epoll(): This is a Linux-specific API that performs a similar task to poll() but is more efficient, especially for a large number of connections. The key difference is that epoll creates a data structure within the kernel itself. The user-space program then interacts with this in-kernel structure to add/remove file descriptors (epoll_ctl) and wait for events (epoll_wait). Only sockets that are "ready" for I/O are returned at each invocation, making it highly performant for high-scale servers. 
+-epoll(): This is a Linux-specific API that performs a similar task to poll() but is 
+more efficient, especially for a large number of connections. 
+The key difference is that epoll creates a data structure within the kernel itself. 
+The user-space program then interacts with this in-kernel structure to add/remove 
+file descriptors (epoll_ctl) and wait for events (epoll_wait). 
+Only sockets that are "ready" for I/O are returned at each invocation, 
+making it highly performant for high-scale servers. 
 
 
 you are writing an event loop server.
