@@ -17,12 +17,12 @@ int Server::mode_helper(std::string target, const int fd)
 {
     if (target.empty())
     {
-        send_response(fd, ERR_NEEDMOREPARAMS(_clients[fd].get_nickname(), "MODE"));
+        send_response(fd, ERR_NEEDMOREPARAMS(_name, _clients[fd].get_nickname(), "MODE"));
         return -1;
     }
     if (_channels.find(target) == _channels.end())
     {
-        send_response(fd, ERR_NOSUCHCHANNEL(_clients[fd].get_nickname(), target[0]));
+        send_response(fd, ERR_NOSUCHCHANNEL(_name, _clients[fd].get_nickname(), target[0]));
         return -1;
     }
     if (!_channels[target].is_member(fd))
@@ -37,13 +37,22 @@ bool valid_limit(const std::string &arg, Channel &channel)
 {
     for (size_t i = 0; i < arg.size(); i++)
     {
-        if (!isdigit(arg[i]))
+        if (!std::isdigit(arg[i]))
             return false;
     }
     long num = std::atol(arg.c_str());
     if (num > INT_MAX || num < 0)
         return false;
     channel.set_limit(num);
+    return true;
+}
+
+bool valid_pass(const std::string &arg){
+    for (size_t i = 0; i < arg.size(); ++i)
+    {
+        if (!std::isprint(arg[i]))
+            return false;
+    }
     return true;
 }
 
@@ -59,12 +68,12 @@ void Server::mode(const std::string &target, const std::string &line, const int 
     if (!args.size())
     {
         std::pair<std::string, std::string> _pair = _channels[target].get_modes();
-        send_response(fd, RPL_CHANNELMODEIS(_clients[fd].get_nickname(), target, _pair.first, _pair.second));
+        send_response(fd, RPL_CHANNELMODEIS(_name, _clients[fd].getPrefix(), target, _pair.first, _pair.second));
         return;
     }
     if (!_channels[target].is_operator(_clients[fd].get_nickname()))
     {
-        send_response(fd, ERR_CHANOPRIVSNEEDED(_clients[fd].get_nickname(), target));
+        send_response(fd, ERR_CHANOPRIVSNEEDED(_name, _clients[fd].get_nickname(), target));
         return;
     }
     std::string mode_str = args[0];
@@ -98,7 +107,7 @@ void Server::mode(const std::string &target, const std::string &line, const int 
             case 'k':
                 if (adding)
                 {
-                    if (arg_index < args.size())
+                    if (arg_index < args.size() && valid_pass(args[arg_index]))
                     {
                         _channels[target].add_mode('k', args[arg_index]);
                         applied_params += args[arg_index] + " ";
@@ -152,7 +161,7 @@ void Server::mode(const std::string &target, const std::string &line, const int 
                 change = true;
                 break;
             default:
-                send_response(fd, ERR_UNKNOWNMODE(_clients[fd].get_nickname(), mode_char));
+                send_response(fd, ERR_UNKNOWNMODE(_name, _clients[fd].get_nickname(), mode_char));
                 break;
             }
             if (change)
@@ -169,7 +178,7 @@ void Server::mode(const std::string &target, const std::string &line, const int 
     }
     if (!applied_modes.empty())
     {
-        send_response(fd, RPL_CHANNELMODEIS(_clients[fd].get_nickname(), target, applied_modes, applied_params));
-        _channels[target].broadcast(fd, RPL_CHANNELMODEIS(_clients[fd].get_nickname(), target, applied_modes, applied_params));
+        send_response(fd, RPL_CHANNELMODEIS(_name, _clients[fd].getPrefix(), target, applied_modes, applied_params));
+        _channels[target].broadcast(fd, RPL_CHANNELMODEIS(_name, _clients[fd].getPrefix(), target, applied_modes, applied_params));
     }
 }

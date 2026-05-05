@@ -44,15 +44,9 @@ int main(int ac, char **av)
         std::string str = av[2];
         signal(SIGINT, Server::Sighandler);
         signal(SIGQUIT, Server::Sighandler);
-        signal(SIGPIPE, Server::Sighandler);
-        // signal(SIGPIPE, SIG_IGN);
-        // 1024 and 65535
+        signal(SIGPIPE, SIG_IGN);
         if (port > 65535 || port < 1024 || check_input(str))
-        {
-            // std::cout << "Invalid input." << std::endl;
-            // return -1;
             throw std::runtime_error("Invalid input");
-        }
         server.printDesigne();
         server.CreatServer(port, av[2]);
     }

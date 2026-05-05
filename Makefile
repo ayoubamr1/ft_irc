@@ -6,7 +6,7 @@ HEADER 	=	./Myserverserver/server.hpp \
 			./channel/channel.hpp \
 			
 
-CXXFLAGS 	= 	 -Wall -Wextra -Werror -std=c++98 -fsanitize=address -g3
+CXXFLAGS 	= 	 -Wall -Wextra -Werror -std=c++98
 
 SRC 	=	./Myserver/server.cpp \
 			./Myserver/Authentication.cpp \
@@ -24,7 +24,6 @@ SRC 	=	./Myserver/server.cpp \
 			./kick/kick.cpp \
 			main.cpp \
 
-#./Myserver/Bot.cpp
 OBJ 	= 	${SRC:.cpp=.o}
 
 all: ${NAME}

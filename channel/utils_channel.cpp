@@ -5,7 +5,7 @@ const std::string &Channel::get_name() const
     return _name;
 }
 
-int Channel::get_client_count() const
+int Channel::count_clients() const
 {
     return _clients.size();
 }
@@ -33,15 +33,11 @@ void Server::quit(int fd)
     {
         tmp = it++;
         Channel &chan = tmp->second;
-
         if (chan.is_member(fd))
         {
-            std::string msg = ":" + nickname + " PART " + chan.get_name() + "\r\n";
-            broadcastToChannel(chan.get_name(), msg);
-
+            broadcastToChannel(chan.get_name(), RPL_QUIT(nickname,"PART FROM ALL CHANNELS"));            
             chan.remove_client(fd);
-
-            if (chan.get_client_count() == 0)
+            if (chan.count_clients() == 0)
                 _channels.erase(tmp);
         }
     }

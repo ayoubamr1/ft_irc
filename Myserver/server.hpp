@@ -39,12 +39,11 @@ private:
     int _port;
     static bool _signals;
     std::string _password;
-    // bool		_isregistered;
+    std::string _name;
 
     std::map<int, Client> _clients;
-    //  std::vector<Client> _clients;
-    std::map<std::string, Channel> _channels; /// learn how std::map work;
-    std::vector<struct pollfd> _fds;          // learn how std::vector work;
+    std::map<std::string, Channel> _channels; 
+    std::vector<struct pollfd> _fds;
 
 public:
     Server();
@@ -54,46 +53,37 @@ public:
     void servSocket();
     void AccNewClient();
     void RecvNewData(int i);
-    // void    Authentication();
 
     void ProcessAuth(int fd, std::string data);
     bool IsNickTaken(std::string &nick);
-    // void    HundelClientBuffer(int fd);
     void processLine(std::string &line, int fd);
 
     void    Auth_pass(std::string cmd, int fd);
     void    Auth_nick(std::string cmd, int fd);
-    void    Auth_user(std::string cmd, int fd);
+    void    Auth_user(std::string cmd, int fd, std::string hostname, std::string servname, std::string realname);
     bool    IsvalidNick(std::string nick);
+	bool 	IsuserTaken(std::string &user);
     
     void RemoveClient(int fd);
     void CloseFds();
-    void ClearClients();
     static void Sighandler(int sig);
 
-        void    printDesigne();
+	void    printDesigne();
 
-        // MODE Command
-        void mode(const std::string &, const std::string &, const int);
-        int mode_helper(std::string, const int);
+	void mode(const std::string &, const std::string &, const int);
+	int mode_helper(std::string, const int);
 
-    // TOPIC Command
     void topic(const std::string &, const std::string &, const int);
 
-    // PRIVMSG Command
     void privmsg(const std::string &, const std::string &, const int);
 
-    // Send response
     void send_response(int, const std::string &);
 
-    // Parsing
     void parsing(const int);
 
-    // to return ;
     void join(int fd, const std::string &channelName, const std::string &pass, Client &client);
     void broadcastToChannel(const std::string &chan, const std::string &msg);
 
-    // invite
     void invite(int inviter_fd, const std::string &target_nick, const std::string &channel_name);
     Channel *getChannel(const std::string &name);
     Client *getClientByNickname(const std::string &nick);

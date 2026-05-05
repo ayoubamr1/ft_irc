@@ -30,10 +30,6 @@ bool Channel::is_operator(const std::string &clientname) const
     return false;
 }
 
-const std::map<int, std::string> &Channel::get_clients() const
-{
-    return _clients;
-}
 
 bool Channel::is_empty()
 {
@@ -42,15 +38,13 @@ bool Channel::is_empty()
 
 void Channel::broadcast(int fd, const std::string &message) const
 {
-    std::string final_msg = message; // + "\r\n"
+    std::string final_msg = message;
     for (std::map<int, std::string>::const_iterator it = _clients.begin(); it != _clients.end(); ++it)
     {
         if (fd != it->first)
             send(it->first, final_msg.c_str(), final_msg.length(), 0);
     }
 }
-
-// MODE Command
 
 void Channel::add_mode(char mode, std::string param)
 {
@@ -83,11 +77,8 @@ std::pair<std::string, std::string> Channel::get_modes() const
             param_str += it->second;
         }
     }
-    // std::cout << "mode_str: " << mode_str << "\t" << "param_str: " << param_str << std::endl;
     return std::make_pair(mode_str, param_str);
 }
-
-// TOPIC Command
 
 std::string Channel::get_topic() const
 {
@@ -106,7 +97,6 @@ bool Channel::has_mode(char mode) const
     return false;
 }
 
-// LIMIT
 void Channel::set_limit(int limit)
 {
     _limit = limit;
@@ -117,8 +107,6 @@ int Channel::get_limit() const
     return _limit;
 }
 
-//////////////////////////////////////////////////////////////////////////
-
 void Channel::add_operator(const std::string &nick)
 {
     _operator.insert(nick);
@@ -127,4 +115,20 @@ void Channel::add_operator(const std::string &nick)
 const std::map<int, std::string> &Channel::getClients() const
 {
     return _clients;
+}
+
+std::string Channel::get_topicTime() const {
+    return _topicTime;
+}
+
+void Channel::set_topicTime(const std::string &time){
+    _topicTime = time;
+}
+
+std::string Channel::get_topicSetter() const {
+    return _topicSetter;
+}
+
+void Channel::set_topicSetter(const std::string &time){
+    _topicSetter = time;
 }

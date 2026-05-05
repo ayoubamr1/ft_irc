@@ -1,6 +1,104 @@
 -socket(): This function creates an endpoint for communication (a socket) and returns a file descriptor that refers to it. 
 It specifies the communication domain (e.g., AF_INET for IPv4), socket type (e.g., SOCK_STREAM for TCP), and protocol.
 
+The third parameter of poll() is the timeout in milliseconds. -1 means wait indefinitely until an 
+event occurs. 0 means return immediately (non-blocking), and a positive value means wait up to that 
+amount of time. Changing it doesn’t break the server, but affects performance and behavior.”
+
+When poll() can’t find any ready file descriptor, it does:
+
+“Register this task in multiple wait queues, then go to sleep.”
+
+Each fd you pass may have its own wait_queue_head_t.
+
+-poll lifecycle ;
+1. copy fds
+2. for each fd:
+       register in wait_queue_head_t
+3. if nothing ready:
+       set timer (if timeout > 0)
+       sleep (schedule)
+
+-wake-up sources :
+A) driver calls wake_up()
+B) timer expires
+C) signal arrives
+
+-after wake-up :
+4. re-scan ALL fds (O(n))
+5. return result
+
+-Why this design causes bottlenecks :
+Multiple queue registrations.
+Every poll() call:
+→ attach to N wait queues
+→ detach after wake-up
+→ repeat forever
+
+-Wake-up amplification :
+If one fd becomes ready:
+→ wake task
+→ task scans ALL fds again
+
+-Timer overhead :
+
+-If timeout is small:
+→ frequent wake-ups
+→ unnecessary rescans
+
+-“How does poll sleep internally?”
+
+You can say:
+
+“poll() registers the calling thread into the wait queues of each file descriptor using 
+wait_queue_head_t. If no descriptor is ready, the thread is put to sleep in an interruptible state. 
+A timeout is implemented using a kernel timer. The thread wakes up either when a file descriptor 
+signals readiness via wake_up(), when the timer expires, or when a signal arrives.
+
+poll() sleeps by attaching your thread to many wait queues, 
+and a timer acts as a backup wake-up mechanism.
+
+--Each file descriptor has its own wait queue. When poll() is called, the kernel registers the calling 
+process into the wait queues of all monitored file descriptors. This allows any of them to wake 
+the process when an event occurs. When one descriptor becomes ready, its wait queue triggers a wake-up,
+and the process re-checks all descriptors
+
+poll model:
+
+“Put me on EVERY waiting list, and wake me if ANYTHING happens”
+
+          [ your process ]
+           /     |      \
+          /      |       \
+        c1       c2       c3
+     (queue)  (queue)  (queue)
+
+
+
+
+-“How are lost wakeups avoided?”
+
+“The kernel ensures the task is added to the wait queue before checking the condition. This removes 
+the race window. Additionally, proper locking and memory ordering guarantee the wakeup is not missed,
+and the condition is rechecked after waking.”
+
+“How does this interact with scheduling?”
+
+“When a task blocks in poll, it is removed from the run queue. When an event occurs, it is woken and 
+placed back into the scheduler’s run queue. The scheduler then decides when it runs, ensuring fairness.
+However, with many wakeups or processes, this can lead to contention and inefficiency, 
+especially with poll’s O(n) rescanning.”
+
+One-line intuition
+Correctness → “register before sleep”
+Fairness → “scheduler decides when you run”
+Cost → “too many wakeups + rescans”
+
+
+
+
+
+
 struct sockaddr_in {
     sa_family_t    sin_family; IPV4 or IPV6
     in_port_t      sin_port;
@@ -27,8 +125,8 @@ struct sockaddr {
     char        sa_data[14];
 };
 
-👉we cast sockaddr_n ((struct sockaddr*)&add) because bind is designed to accept a generic socket address , and struct sockaddr_in is a specific
-ipv4 address structure.
+👉we cast sockaddr_n ((struct sockaddr*)&add) because bind is designed to accept a generic socket address , 
+and struct sockaddr_in is a specific ipv4 address structure.
 👉and we can't overload bind() because it is C function.
 so in the typecast : we don't convert the data , it's only says : 
 “Please treat the same memory as a struct sockaddr.”
@@ -61,6 +159,13 @@ to initiate connections itself.
 there is 2 queue in TCP connection : 
 -. SYN Queue (Half-open connections)
 -Accept Queue (Fully connected clients) : SYN|SYN-ACK|ACK
+
+listen() creates kernel-managed queues for incoming connections: a SYN queue for half-open connections
+and an accept queue for fully established ones. When a client completes the TCP handshake,
+it is placed in the accept queue. accept() removes a connection from this queue and returns 
+a new socket. If the queue is empty, the process blocks and is placed in a wait queue until a new 
+connection arrives.
+
 
 
 -accept(): This function is used by the server to accept a client connection request 
@@ -197,3 +302,8 @@ That means the compiler can fully evaluate and store it during compilation — n
 --syntax std::vector : std::vector <type> name(lenght); ==> (define it as non-consexpr for best practice)
 std::vector <int> vec(5);
 std::vector <string> vec{"hello", "containers"};
+
+DCC SEND test.cpp 2130706433 2024 1024
+PRIVMSG a :\x01DCC SEND test.cpp 2130706433 2024 975\x01
+
+PRIVMSG a :<0x01>DCC SEND TODO 2130706433 50000 975<0x01>
