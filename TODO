@@ -307,3 +307,62 @@ DCC SEND test.cpp 2130706433 2024 1024
 PRIVMSG a :\x01DCC SEND test.cpp 2130706433 2024 975\x01
 
 PRIVMSG a :<0x01>DCC SEND TODO 2130706433 50000 975<0x01>
+
+
+
+
+Inside the Linux kernel, the poll system call changes from a simple array processing loop into a highly structured 
+interaction between the Virtual File System (VFS), device drivers, and kernel wait tails.When you trigger sys_poll(), 
+the kernel links on specific data structures and a two-phase architectural flow to track file descriptors.
+
+1. The Core Kernel Data Structures Instead of using your raw application array,
+the kernel mirrors and manages the poll lifecycle using three internal structures:
+
+[struct poll_wqueues]
+       │
+       └──> [poll_table] ──(Passed to Driver)──> [__poll_t (*poll)()]
+               │
+               └──> [struct poll_table_entry]
+                       ├──> wait_queue_entry_t (The actual sleep token)
+                       └──> wait_queue_head_t* (Pointer to driver's hardware event queue)
+
+
+==>struct poll_wqueues
+This is the master wrapper allocated on the kernel stack for the lifetime of your poll() call. It tracks memory resources, 
+tracks whether any event has woken up the system, and aggregates every file descriptor you are waiting on.
+
+==>poll_table
+A lightweight configuration structure contained inside poll_wqueues. It holds a pointer to a kernel callback 
+function (traditionally __pollwait). The kernel hands this table down to individual device drivers (like your network card or disk file) 
+so they know how to link back to your sleeping process.
+
+==>struct poll_table_entry
+For every single file descriptor you monitor, the kernel creates one of these entries. 
+It maps your request directly to a hardware wait queue:wait_queue_entry_t: The actual data packet containing your process's thread 
+ID and the wake-up callback function (poll_wake).wait_queue_head_t*: A memory address pointing directly to the driver's internal 
+queue where hardware events arrives
+
+2. How the Kernel Executes a Poll (Under the Hood)
+The lifecycle of the system call operates in two distinct phases: The Discovery 
+Phase and The Sleep/Wake Phase
+
+Phase 1: The Discovery Phase (Iterating over FDs)
+    1-Memory Copying: The kernel copies the user-space pollfd array into secure kernel memory.
+    2-Looping the Subsystems: The kernel walks through your file descriptions linearly (\(O(N)\)complexity).
+    3-Invoking VFS Drivers: For each file descriptor, the kernel looks up its struct file inside the VFS layer and fires its custom driver function: 
+     f_op->poll(file, poll_table).
+    4-Instant Check:
+        1- If a driver (like a socket) already has data waiting in its buffer, 
+           it immediately returns a bitmask (eg, EPOLLIN).
+        2- If the driver is empty, it uses the passed poll_table to execute poll_wait(). 
+           This links a poll_table_entry directly onto the driver's hardware wait queue.
+Phase 2: The Sleep & Wake Phase
+    Yew none of your file descriptors had data available during Phase 1, the kernel must pause your application:
+        1-Context Switch to Sleep: The kernel sets your thread status to TASK_INTERRUPTIBLE and schedules your process to sleep.
+        2-Hardware Event Trigger: Suppose a packet arrives on a monitored Network Interface Card (NIC). The network card fires a hardware interrupt.
+        3-The Callback Chain: The NIC's interrupt handler processes the data packet, pushes it into the socket buffer, 
+          and alerts its internal wait_queue_head_t.
+        4-Waking Up: The driver runs the callback function registered in your poll_table_entry (poll_wake). This updates your thread state back to runnable
+        5-The Second Pass: Your process wakes up inside poll(). The kernel runs through your file descriptors one more time to compile the final list 
+          of active events, strips away the hardware wait queue attachments, and returns the result back to your application
+        
